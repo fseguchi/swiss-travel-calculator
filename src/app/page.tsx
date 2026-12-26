@@ -218,6 +218,8 @@ export default function Home() {
                             {option.fares && <div className="fare-options">
                               <span>Standard: {option.fares.standard.products.length ? option.fares.standard.products.map((fare) => `${fare.currency} ${(fare.price * Number(adults)).toFixed(2)}`).join(" · ") : "No quote available"}</span>
                               <span>Half Fare: {option.fares.halfFare.products.length ? option.fares.halfFare.products.map((fare) => `${fare.currency} ${(fare.price * Number(adults)).toFixed(2)}`).join(" · ") : "No quote available"}</span>
+                              {!option.fares.standard.products.length && option.fares.standard.error && <small className="fare-diagnostic">Standard: {option.fares.standard.error}</small>}
+                              {!option.fares.halfFare.products.length && option.fares.halfFare.error && <small className="fare-diagnostic">Half Fare: {option.fares.halfFare.error}</small>}
                             </div>}
                           </div>
                         </div>
