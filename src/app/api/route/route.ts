@@ -269,7 +269,7 @@ async function priceTrips(tripXmls: string[], timestamp: string, travelClass: st
     return { standard, halfFare };
   }));
 }
-\nexport async function POST(request: NextRequest) {
+export async function POST(request: NextRequest) {
   const token = process.env.OJP_V2_API_KEY;
   const fareToken = process.env.OJP_FARE_API_KEY;
   if (!token) {
