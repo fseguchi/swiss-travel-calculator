@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { XMLParser } from "fast-xml-parser";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 const OJP_ENDPOINT = "https://api.opentransportdata.swiss/ojp20";
 const SIRI_NS = "http://www.siri.org.uk/siri";
@@ -220,23 +221,21 @@ export async function POST(request: NextRequest) {
 
     const timestamp = new Date().toISOString();
     const departure = dateAtUtcEight.toISOString().replace(/\.\d{3}Z$/, "Z");
-    const itineraries = [];
-
-    for (let index = 0; index < segments.length; index += 1) {
-      const segment = segments[index];
-      const origin = await resolveStop(segment.from.trim(), token, timestamp, `from-${index}`);
-      const destination = await resolveStop(segment.to.trim(), token, timestamp, `to-${index}`);
+    const itineraries = await Promise.all(segments.map(async (segment, index) => {
+      const [origin, destination] = await Promise.all([
+        resolveStop(segment.from.trim(), token, timestamp, `from-${index}`),
+        resolveStop(segment.to.trim(), token, timestamp, `to-${index}`)
+      ]);
       const parsed = await postOjp(
         buildTripRequest(origin, destination, departure, timestamp, `TR-${index + 1}`),
         token
       );
-      const options = getTripSummaries(parsed);
-      itineraries.push({
+      return {
         from: origin.name,
         to: destination.name,
-        options
-      });
-    }
+        options: getTripSummaries(parsed)
+      };
+    }));
 
     return NextResponse.json({
       source: "OpenTransportData Switzerland — OJP 2.0",
