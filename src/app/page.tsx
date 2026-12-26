@@ -12,6 +12,7 @@ type RouteOption = {
   legCount: number;
   modes: string[];
   lines: string[];
+  fares?: { standard: { products: { id: string; name: string; price: number; currency: string; travelClass: string }[]; error?: string }; halfFare: { products: { id: string; name: string; price: number; currency: string; travelClass: string }[]; error?: string } } | null;
 };
 type ItineraryResult = { from: string; to: string; options: RouteOption[] };
 
@@ -81,7 +82,8 @@ export default function Home() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           date: travelDate,
-          segments: stops.map(({ from, to }) => ({ from, to }))
+          segments: stops.map(({ from, to }) => ({ from, to })),
+          travelClass
         })
       });
       const data = await response.json();
@@ -213,6 +215,10 @@ export default function Home() {
                           <div className="option-main">
                             <strong>{formatTime(option.startTime)} <span>→</span> {formatTime(option.endTime)}</strong>
                             <small>{formatDuration(option.duration)} · {option.legCount} travel section(s){option.modes.length ? ` · ${option.modes.join(", ")}` : ""}</small>
+                            {option.fares && <div className="fare-options">
+                              <span>Standard: {option.fares.standard.products.length ? option.fares.standard.products.map((fare) => `${fare.currency} ${(fare.price * Number(adults)).toFixed(2)}`).join(" · ") : "No quote available"}</span>
+                              <span>Half Fare: {option.fares.halfFare.products.length ? option.fares.halfFare.products.map((fare) => `${fare.currency} ${(fare.price * Number(adults)).toFixed(2)}`).join(" · ") : "No quote available"}</span>
+                            </div>}
                           </div>
                         </div>
                       ))}
@@ -220,7 +226,7 @@ export default function Home() {
                   )}
                 </div>
               ))}
-              <p className="disclaimer">{notice} Passenger count and class are collected for the next fare-comparison step; this first route-search version does not price tickets.</p>
+              <p className="disclaimer">{notice} Prices are indicative fare-service quotes for the selected class. Adult totals are estimated by multiplying the returned single-adult fare.</p>
             </div>
           )}
           <p className="disclaimer">Timetable data is requested from OpenTransportData Switzerland. Live availability depends on the provider&apos;s data and service status.</p>
