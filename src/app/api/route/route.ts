@@ -225,8 +225,8 @@ function buildFareRequest(tripXml: string, timestamp: string, travelClass: strin
   // Normalize element prefixes inside this detached fragment and bind it
   // to the OJP namespace explicitly.
   const namespacedTrip = tripXml
-    .replace(/(<\\/?)(?:[\\w.-]+:)([\\w.-]+)/g, "$1$2")
-    .replace(/^<Trip\\b/, `<Trip xmlns="${OJP_NS}"`);
+    .replace(/(<\/?)(?:[\w.-]+:)([\w.-]+)/g, "$1$2")
+    .replace(/^<Trip\b/, `<Trip xmlns="${OJP_NS}"`);
   const traveller = halfFare
     ? `<ojp:Traveller><ojp:Age>25</ojp:Age><ojp:EntitlementProducts><ojp:EntitlementProduct><ojp:FareAuthorityRef>NOVA</ojp:FareAuthorityRef><ojp:EntitlementProductRef>HTA</ojp:EntitlementProductRef><ojp:EntitlementProductName>HTA</ojp:EntitlementProductName></ojp:EntitlementProduct></ojp:EntitlementProducts></ojp:Traveller>`
     : `<ojp:Traveller><ojp:PassengerCategory>Adult</ojp:PassengerCategory></ojp:Traveller>`;
