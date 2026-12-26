@@ -221,7 +221,7 @@ function buildFareRequest(tripXml: string, timestamp: string, travelClass: strin
   // extractTrips() detaches Trip from its original OJP response; restore the OJP
   // namespace explicitly so unprefixed descendants do not inherit the SIRI namespace.
   const namespacedTrip = tripXml.replace(
-    /^<(?:[\\w.-]+:)?Trip\\b/,
+    /^<(?:[\w.-]+:)?Trip\b/,
     `<Trip xmlns="${OJP_NS}"`
   );
   const traveller = halfFare
