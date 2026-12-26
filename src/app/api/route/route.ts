@@ -12,7 +12,7 @@ const parser = new XMLParser({
   removeNSPrefix: true,
   parseTagValue: false,
   trimValues: true,
-  isArray: (name) => ["PlaceResult", "TripResult", "Leg"].includes(name)
+  isArray: (name) => ["PlaceResult", "TripResult", "Leg", "FareProduct", "TripFareResult"].includes(name)
 });
 
 type SegmentInput = { from: string; to: string };
@@ -89,7 +89,7 @@ async function postOjp(xml: string, token: string) {
     const message = collectText(error, "Text").join(" ") || "The OJP service reported an error.";
     throw new Error(message);
   }
-  return parsed;
+  return { parsed, raw: body };
 }
 
 function buildLocationRequest(name: string, timestamp: string, messageId: string) {
@@ -128,8 +128,8 @@ function getPlaceMatches(parsed: unknown): PlaceMatch[] {
 }
 
 async function resolveStop(name: string, token: string, timestamp: string, suffix: string) {
-  const parsed = await postOjp(buildLocationRequest(name, timestamp, `LIR-${suffix}`), token);
-  const matches = getPlaceMatches(parsed);
+  const response = await postOjp(buildLocationRequest(name, timestamp, `LIR-${suffix}`), token);
+  const matches = getPlaceMatches(response.parsed);
   if (!matches.length) throw new Error(`No Swiss public-transport stop was found for “${name}”. Try a nearby station name.`);
   return matches[0];
 }
@@ -190,8 +190,88 @@ function getTripSummaries(parsed: unknown) {
   });
 }
 
-export async function POST(request: NextRequest) {
+
+type FareProduct = { name: string; price: number; currency: string; travelClass: string; id: string };
+
+function extractTrips(xml: string): string[] {
+  const matches = xml.match(/<(?:[\\w.-]+:)?Trip\\b[\\s\\S]*?<\\/(?:[\\w.-]+:)?Trip>/g);
+  return matches ?? [];
+}
+
+function getFareProducts(xml: string): FareProduct[] {
+  const parsed = parser.parse(xml);
+  const raw = findFirst(parsed, "FareProduct");
+  const products = Array.isArray(raw) ? raw : raw ? [raw] : [];
+  return products.flatMap((entry) => {
+    if (!entry || typeof entry !== "object") return [];
+    const record = entry as Record<string, unknown>;
+    const price = Number(textValue(record.Price));
+    if (!Number.isFinite(price)) return [];
+    return [{
+      id: textValue(record.FareProductId) ?? "fare",
+      name: textValue(record.FareProductName) ?? "Public transport fare",
+      price,
+      currency: textValue(record.Currency) ?? "CHF",
+      travelClass: textValue(record.TravelClass) ?? "unknown"
+    }];
+  });
+}
+
+function buildFareRequest(tripXml: string, timestamp: string, travelClass: string, halfFare: boolean) {
+  const traveller = halfFare
+    ? `<ojp:Traveller><ojp:Age>30</ojp:Age><ojp:EntitlementProducts><ojp:EntitlementProduct><ojp:FareAuthorityRef>ch:1:NOVA</ojp:FareAuthorityRef><ojp:EntitlementProductRef>HTA</ojp:EntitlementProductRef><ojp:EntitlementProductName>Half Fare Travelcard</ojp:EntitlementProductName></ojp:EntitlementProduct></ojp:EntitlementProducts></ojp:Traveller>`
+    : `<ojp:Traveller><ojp:Age>30</ojp:Age></ojp:Traveller>`;
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<OJP xmlns="http://www.siri.org.uk/siri" xmlns:ojp="http://www.vdv.de/ojp" version="2.0">
+  <OJPRequest><ServiceRequest>
+    <RequestTimestamp>${timestamp}</RequestTimestamp>
+    <RequestorRef>SwissTravelCalculator</RequestorRef>
+    <ojp:OJPFareRequest>
+      <ojp:RequestTimestamp>${timestamp}</ojp:RequestTimestamp>
+      <ojp:TripFareRequest>${tripXml}</ojp:TripFareRequest>
+      <ojp:Params>
+        <ojp:FareAuthorityFilter>ch:1:NOVA</ojp:FareAuthorityFilter>
+        <ojp:PassengerCategory>Adult</ojp:PassengerCategory>
+        <ojp:TravelClass>${travelClass === "1st class" ? "first" : "second"}</ojp:TravelClass>
+        ${traveller}
+      </ojp:Params>
+    </ojp:OJPFareRequest>
+  </ServiceRequest></OJPRequest>
+</OJP>`;
+}
+
+async function requestFare(tripXml: string, timestamp: string, travelClass: string, halfFare: boolean, token: string): Promise<{ products: FareProduct[]; error?: string }> {
+  const response = await fetch("https://api.opentransportdata.swiss/ojpfare", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/xml; charset=utf-8",
+      Accept: "application/xml"
+    },
+    body: buildFareRequest(tripXml, timestamp, travelClass, halfFare),
+    signal: AbortSignal.timeout(20000),
+    cache: "no-store"
+  });
+  const body = await response.text();
+  if (!response.ok) return { products: [], error: `Fare service returned HTTP ${response.status}.` };
+  const parsed = parser.parse(body);
+  const error = findFirst(parsed, "ErrorCondition");
+  if (error) return { products: [], error: collectText(error, "Text").join(" ") || "Fare service reported an error." };
+  return { products: getFareProducts(body) };
+}
+
+async function priceTrips(tripXmls: string[], timestamp: string, travelClass: string, token: string) {
+  return Promise.all(tripXmls.map(async (tripXml) => {
+    const [standard, halfFare] = await Promise.all([
+      requestFare(tripXml, timestamp, travelClass, false, token),
+      requestFare(tripXml, timestamp, travelClass, true, token)
+    ]);
+    return { standard, halfFare };
+  }));
+}
+\nexport async function POST(request: NextRequest) {
   const token = process.env.OJP_V2_API_KEY;
+  const fareToken = process.env.OJP_FARE_API_KEY;
   if (!token) {
     return NextResponse.json({ error: "OJP_V2_API_KEY is not configured on the server." }, { status: 503 });
   }
@@ -226,14 +306,22 @@ export async function POST(request: NextRequest) {
         resolveStop(segment.from.trim(), token, timestamp, `from-${index}`),
         resolveStop(segment.to.trim(), token, timestamp, `to-${index}`)
       ]);
-      const parsed = await postOjp(
+      const tripResponse = await postOjp(
         buildTripRequest(origin, destination, departure, timestamp, `TR-${index + 1}`),
         token
       );
+      const summaries = getTripSummaries(tripResponse.parsed);
+      const trips = extractTrips(tripResponse.raw);
+      const fares = fareToken && trips.length
+        ? await priceTrips(trips, timestamp, typeof body?.travelClass === "string" ? body.travelClass : "2nd class", fareToken)
+        : [];
       return {
         from: origin.name,
         to: destination.name,
-        options: getTripSummaries(parsed)
+        options: summaries.map((option, optionIndex) => ({
+          ...option,
+          fares: fares[optionIndex] ?? null
+        }))
       };
     }));
 
@@ -241,7 +329,9 @@ export async function POST(request: NextRequest) {
       source: "OpenTransportData Switzerland — OJP 2.0",
       requestedDate: date,
       itineraries,
-      notice: "Timetable options are returned by OJP. Fare prices and pass comparisons are not included yet."
+      notice: fareToken
+        ? "Fare quotes are indicative and may be unavailable for some routes or products. Confirm final prices with the transport provider."
+        : "Timetable options are live. Add OJP_FARE_API_KEY in Vercel to enable fare quotes."
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unable to retrieve Swiss transport routes.";
