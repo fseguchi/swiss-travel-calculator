@@ -218,21 +218,27 @@ function getFareProducts(xml: string): FareProduct[] {
 }
 
 function buildFareRequest(tripXml: string, timestamp: string, travelClass: string, halfFare: boolean) {
+  // extractTrips() detaches Trip from its original OJP response; restore the OJP
+  // namespace explicitly so unprefixed descendants do not inherit the SIRI namespace.
+  const namespacedTrip = tripXml.replace(
+    /^<(?:[\\w.-]+:)?Trip\\b/,
+    `<Trip xmlns="${OJP_NS}"`
+  );
   const traveller = halfFare
-    ? `<ojp:Traveller><ojp:Age>30</ojp:Age><ojp:EntitlementProducts><ojp:EntitlementProduct><ojp:FareAuthorityRef>ch:1:NOVA</ojp:FareAuthorityRef><ojp:EntitlementProductRef>HTA</ojp:EntitlementProductRef><ojp:EntitlementProductName>Half Fare Travelcard</ojp:EntitlementProductName></ojp:EntitlementProduct></ojp:EntitlementProducts></ojp:Traveller>`
-    : `<ojp:Traveller><ojp:Age>30</ojp:Age></ojp:Traveller>`;
+    ? `<ojp:Traveller><ojp:Age>25</ojp:Age><ojp:EntitlementProducts><ojp:EntitlementProduct><ojp:FareAuthorityRef>NOVA</ojp:FareAuthorityRef><ojp:EntitlementProductRef>HTA</ojp:EntitlementProductRef><ojp:EntitlementProductName>HTA</ojp:EntitlementProductName></ojp:EntitlementProduct></ojp:EntitlementProducts></ojp:Traveller>`
+    : `<ojp:Traveller><ojp:PassengerCategory>Adult</ojp:PassengerCategory></ojp:Traveller>`;
   return `<?xml version="1.0" encoding="UTF-8"?>
 <OJP xmlns="http://www.siri.org.uk/siri" xmlns:ojp="http://www.vdv.de/ojp" version="2.0">
   <OJPRequest><ServiceRequest>
     <RequestTimestamp>${timestamp}</RequestTimestamp>
-    <RequestorRef>SwissTravelCalculator</RequestorRef>
+    <RequestorRef>OJP2NOVA</RequestorRef>
     <ojp:OJPFareRequest>
       <ojp:RequestTimestamp>${timestamp}</ojp:RequestTimestamp>
-      <ojp:TripFareRequest>${tripXml}</ojp:TripFareRequest>
+      <ojp:TripFareRequest>${namespacedTrip}</ojp:TripFareRequest>
       <ojp:Params>
         <ojp:FareAuthorityFilter>ch:1:NOVA</ojp:FareAuthorityFilter>
         <ojp:PassengerCategory>Adult</ojp:PassengerCategory>
-        <ojp:FareClass>${travelClass === "1st class" ? "firstClass" : "secondClass"}</ojp:FareClass>
+        <ojp:FareClass>${travelClass === "1st class" ? "firstClass" : "secondClass "}</ojp:FareClass>
         ${traveller}
       </ojp:Params>
     </ojp:OJPFareRequest>
