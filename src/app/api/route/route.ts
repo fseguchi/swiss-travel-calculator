@@ -194,7 +194,7 @@ function getTripSummaries(parsed: unknown) {
 type FareProduct = { name: string; price: number; currency: string; travelClass: string; id: string };
 
 function extractTrips(xml: string): string[] {
-  const matches = xml.match(/<(?:[\\w.-]+:)?Trip\\b[\\s\\S]*?<\\/(?:[\\w.-]+:)?Trip>/g);
+  const matches = xml.match(/<(?:[\w.-]+:)?Trip\b[\s\S]*?<\/(?:[\w.-]+:)?Trip>/g);
   return matches ?? [];
 }
 
