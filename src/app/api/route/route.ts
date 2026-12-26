@@ -259,11 +259,29 @@ async function requestFare(tripXml: string, timestamp: string, travelClass: stri
     cache: "no-store"
   });
   const body = await response.text();
-  if (!response.ok) return { products: [], error: `Fare service returned HTTP ${response.status}.` };
-  const parsed = parser.parse(body);
+  if (!response.ok) {
+    const detail = body.replace(/<[^>]*>/g, " ").replace(/\\s+/g, " ").trim().slice(0, 220);
+    return { products: [], error: `HTTP ${response.status}${detail ? `: ${detail}` : ""}` };
+  }
+  let parsed: unknown;
+  try {
+    parsed = parser.parse(body);
+  } catch {
+    return { products: [], error: "Fare service returned XML that could not be parsed." };
+  }
   const error = findFirst(parsed, "ErrorCondition");
   if (error) return { products: [], error: collectText(error, "Text").join(" ") || "Fare service reported an error." };
-  return { products: getFareProducts(body) };
+  const products = getFareProducts(body);
+  if (products.length) return { products };
+  const fareResult = findFirst(parsed, "FareResult");
+  const tripFareResult = findFirst(parsed, "TripFareResult");
+  const responseKeys = parsed && typeof parsed === "object" ? Object.keys(parsed as Record<string, unknown>).join(", ") : "empty response";
+  return {
+    products: [],
+    error: fareResult || tripFareResult
+      ? "Fare response contained a result but no readable FareProduct price."
+      : `No fare result was returned by the service (response: ${responseKeys || "empty"}).`
+  };
 }
 
 async function priceTrips(tripXmls: string[], timestamp: string, travelClass: string, token: string) {
