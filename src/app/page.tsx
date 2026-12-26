@@ -1,37 +1,101 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, Plus, TrainFront, Ship, CableCar, ShieldCheck, Route, Wallet, MapPinned } from "lucide-react";
+import { ArrowRight, Plus, TrainFront, Ship, ShieldCheck, Route, Wallet, MapPinned, LoaderCircle } from "lucide-react";
 
 type Stop = { id: number; from: string; to: string };
+type RouteOption = {
+  id: string;
+  duration: string | null;
+  startTime: string | null;
+  endTime: string | null;
+  legCount: number;
+  modes: string[];
+  lines: string[];
+};
+type ItineraryResult = { from: string; to: string; options: RouteOption[] };
 
 const initialStops: Stop[] = [
   { id: 1, from: "Zürich HB", to: "Lucerne" },
   { id: 2, from: "Lucerne", to: "Interlaken Ost" }
 ];
 
+function formatTime(value: string | null) {
+  if (!value) return "Time unavailable";
+  return new Intl.DateTimeFormat("en-GB", {
+    hour: "2-digit", minute: "2-digit", timeZone: "Europe/Zurich"
+  }).format(new Date(value));
+}
+
+function formatDuration(value: string | null) {
+  if (!value) return "Duration unavailable";
+  const match = value.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
+  if (!match) return value;
+  const hours = Number(match[1] ?? 0);
+  const minutes = Number(match[2] ?? 0);
+  return [hours ? `${hours}h` : "", minutes ? `${minutes}m` : ""].filter(Boolean).join(" ") || "<1m";
+}
+
 export default function Home() {
   const [stops, setStops] = useState<Stop[]>(initialStops);
   const [travelDate, setTravelDate] = useState("");
   const [adults, setAdults] = useState("1");
   const [travelClass, setTravelClass] = useState("2nd class");
-  const [planned, setPlanned] = useState(false);
+  const [results, setResults] = useState<ItineraryResult[] | null>(null);
+  const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   function updateStop(id: number, key: "from" | "to", value: string) {
     setStops((current) => current.map((stop) => stop.id === id ? { ...stop, [key]: value } : stop));
-    setPlanned(false);
+    setResults(null);
+    setError("");
   }
 
   function addStop() {
     const last = stops[stops.length - 1];
     setStops((current) => [...current, { id: Date.now(), from: last?.to ?? "", to: "" }]);
-    setPlanned(false);
+    setResults(null);
   }
 
   function removeStop(id: number) {
     setStops((current) => current.filter((stop) => stop.id !== id));
-    setPlanned(false);
+    setResults(null);
   }
+
+  async function compareRoutes() {
+    setError("");
+    setResults(null);
+    if (!travelDate) {
+      setError("Please choose a future travel date first.");
+      return;
+    }
+    if (!stops.length || stops.some((stop) => !stop.from.trim() || !stop.to.trim())) {
+      setError("Please complete every origin and destination.");
+      return;
+    }
+    setLoading(true);
+    try {
+      const response = await fetch("/api/route", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          date: travelDate,
+          segments: stops.map(({ from, to }) => ({ from, to }))
+        })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not retrieve routes.");
+      setResults(data.itineraries as ItineraryResult[]);
+      setNotice(data.notice || "");
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Something went wrong while searching routes.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const today = new Date().toISOString().slice(0, 10);
 
   return (
     <main className="site-shell">
@@ -84,9 +148,9 @@ export default function Home() {
           <div className="planner-head">
             <div>
               <h2>Build your Swiss itinerary</h2>
-              <p>Add your destinations and start planning a smarter journey.</p>
+              <p>Add your destinations and search real public transport connections.</p>
             </div>
-            <span className="live-tag">TRIP PLANNER PREVIEW</span>
+            <span className="live-tag">OJP 2.0 ROUTE SEARCH</span>
           </div>
 
           <div className="route-list">
@@ -107,33 +171,59 @@ export default function Home() {
 
           <div className="planner-actions">
             <button className="add-stop" type="button" onClick={addStop}><Plus size={14} /> Add another route</button>
-            <button className="primary-btn" type="button" onClick={() => setPlanned(true)}>Compare my options <ArrowRight size={15} /></button>
+            <button className="primary-btn" type="button" onClick={compareRoutes} disabled={loading}>
+              {loading ? <><LoaderCircle className="spin" size={15} /> Searching Swiss connections…</> : <>Find my connections <ArrowRight size={15} /></>}
+            </button>
           </div>
 
           <div className="trip-options">
             <div className="field">
               <label htmlFor="date">Travel date</label>
-              <input id="date" type="date" value={travelDate} onChange={(event) => { setTravelDate(event.target.value); setPlanned(false); }} />
+              <input id="date" type="date" min={today} value={travelDate} onChange={(event) => { setTravelDate(event.target.value); setResults(null); setError(""); }} />
             </div>
             <div className="field">
               <label htmlFor="adults">Adults</label>
-              <select id="adults" value={adults} onChange={(event) => { setAdults(event.target.value); setPlanned(false); }}>
+              <select id="adults" value={adults} onChange={(event) => setAdults(event.target.value)}>
                 <option value="1">1 adult</option><option value="2">2 adults</option><option value="3">3 adults</option><option value="4">4 adults</option><option value="5">5 adults</option><option value="6">6 adults</option>
               </select>
             </div>
             <div className="field">
               <label htmlFor="travel-class">Travel class</label>
-              <select id="travel-class" value={travelClass} onChange={(event) => { setTravelClass(event.target.value); setPlanned(false); }}>
+              <select id="travel-class" value={travelClass} onChange={(event) => setTravelClass(event.target.value)}>
                 <option>2nd class</option><option>1st class</option>
               </select>
             </div>
           </div>
-          {planned && (
-            <p role="status" className="disclaimer">
-              Your itinerary draft has {stops.length} route segment(s), {adults} adult traveller(s), {travelClass.toLowerCase()}{travelDate ? `, travelling on ${travelDate}` : ""}. Live fare comparison is the next integration step; no ticket prices have been calculated yet.
-            </p>
+
+          {error && <p role="alert" className="api-error">{error}</p>}
+          {results && (
+            <div className="results-panel" aria-live="polite">
+              <div className="results-title">
+                <div><span className="eyebrow">Live timetable response</span><h3>Your Swiss connections</h3></div>
+                <span className="live-tag">OJP 2.0</span>
+              </div>
+              {results.map((itinerary, index) => (
+                <div className="itinerary-result" key={`${itinerary.from}-${itinerary.to}-${index}`}>
+                  <div className="itinerary-route"><strong>{itinerary.from}</strong><span>→</span><strong>{itinerary.to}</strong></div>
+                  {!itinerary.options.length ? <p className="disclaimer">No connections were returned for this segment. Try another station name or date.</p> : (
+                    <div className="option-list">
+                      {itinerary.options.map((option, optionIndex) => (
+                        <div className="option-row" key={option.id}>
+                          <span className="option-number">{optionIndex + 1}</span>
+                          <div className="option-main">
+                            <strong>{formatTime(option.startTime)} <span>→</span> {formatTime(option.endTime)}</strong>
+                            <small>{formatDuration(option.duration)} · {option.legCount} travel section(s){option.modes.length ? ` · ${option.modes.join(", ")}` : ""}</small>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+              <p className="disclaimer">{notice} Passenger count and class are collected for the next fare-comparison step; this first route-search version does not price tickets.</p>
+            </div>
           )}
-          <p className="disclaimer">Planning preview. Live schedules, fare quotes and pass comparisons will be connected in a later development step.</p>
+          <p className="disclaimer">Timetable data is requested from OpenTransportData Switzerland. Live availability depends on the provider's data and service status.</p>
         </div>
       </section>
 
@@ -175,7 +265,7 @@ export default function Home() {
           <article className="feature">
             <div className="feature-icon"><Route size={20} /></div>
             <h3>02. Explore your routes</h3>
-            <p>Bring together the relevant public transport connections for your journey.</p>
+            <p>Bring together the relevant public transport connections for each journey.</p>
           </article>
           <article className="feature">
             <div className="feature-icon"><ShieldCheck size={20} /></div>
