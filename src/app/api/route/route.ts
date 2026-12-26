@@ -232,7 +232,7 @@ function buildFareRequest(tripXml: string, timestamp: string, travelClass: strin
       <ojp:Params>
         <ojp:FareAuthorityFilter>ch:1:NOVA</ojp:FareAuthorityFilter>
         <ojp:PassengerCategory>Adult</ojp:PassengerCategory>
-        <ojp:TravelClass>${travelClass === "1st class" ? "first" : "second"}</ojp:TravelClass>
+        <ojp:FareClass>${travelClass === "1st class" ? "first" : "second"}</ojp:FareClass>
         ${traveller}
       </ojp:Params>
     </ojp:OJPFareRequest>
