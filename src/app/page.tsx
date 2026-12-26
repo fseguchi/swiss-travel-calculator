@@ -223,7 +223,7 @@ export default function Home() {
               <p className="disclaimer">{notice} Passenger count and class are collected for the next fare-comparison step; this first route-search version does not price tickets.</p>
             </div>
           )}
-          <p className="disclaimer">Timetable data is requested from OpenTransportData Switzerland. Live availability depends on the provider's data and service status.</p>
+          <p className="disclaimer">Timetable data is requested from OpenTransportData Switzerland. Live availability depends on the provider&apos;s data and service status.</p>
         </div>
       </section>
 
