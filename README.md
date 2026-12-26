@@ -7,8 +7,8 @@ A premium web experience for planning Swiss itineraries and comparing public tra
 - Next.js 15 (App Router)
 - React 19
 - TypeScript
-- CSS design system
-- Lucide icons
+- OpenTransportData Switzerland OJP 2.0
+- XML parsing with fast-xml-parser
 
 ## Getting started
 
@@ -32,13 +32,21 @@ OJP_V1_API_KEY=
 DATABASE_URL=
 ```
 
-## Current status
+## Current implementation
 
-- [x] Initial responsive landing page and trip-planner interaction
-- [ ] Connect Open Transport Data Journey Planner (OJP)
-- [ ] Integrate OJP Fare quotes (integration / non-binding environment)
-- [ ] Normalize fare products and compare ticket/pass scenarios
-- [ ] Add persistence, validation, rate limiting and monitoring
-- [ ] Deploy production website
+- [x] Responsive landing page and multi-segment trip planner
+- [x] Server-side OJP 2.0 stop lookup and trip search endpoint (`POST /api/route`)
+- [x] OJP 2.0 timetable options displayed in the trip planner
+- [ ] OJP Fare quote integration (beta / integration environment)
+- [ ] Fare product normalization and ticket/pass scenario comparison
+- [ ] Passenger, class and entitlement-aware pricing
+- [ ] Persistence, validation, rate limiting and monitoring
+- [ ] Production acceptance tests and deployment verification
 
-**Important:** The current planner is a UI prototype. It does not yet request live schedules or calculate real fares. Fare API responses must be treated according to the provider's current service status and terms; they are not guaranteed final ticket prices.
+## Important limitations
+
+The current route search uses OJP 2.0 to resolve station names and request public-transport connections. It does not yet calculate ticket prices. Adult count and travel class are collected in the UI but are not yet passed into fare calculation.
+
+OJP Fare is a separate service that needs a complete OJP Trip in its request. Its current service status and price quotes must be treated as beta / non-binding; final prices and conditions must be confirmed with the transport provider.
+
+The API route keeps tokens server-side. Do not expose API keys in browser code or commit them to Git.
