@@ -37,7 +37,7 @@ DATABASE_URL=
 - [x] Responsive landing page and multi-segment trip planner
 - [x] Server-side OJP 2.0 stop lookup and trip search endpoint (`POST /api/route`)
 - [x] OJP 2.0 timetable options displayed in the trip planner
-- [ ] OJP Fare quote integration (beta / integration environment)
+- [x] OJP Fare quote request integration (beta / integration environment; requires runtime validation)
 - [ ] Fare product normalization and ticket/pass scenario comparison
 - [ ] Passenger, class and entitlement-aware pricing
 - [ ] Persistence, validation, rate limiting and monitoring
@@ -45,7 +45,7 @@ DATABASE_URL=
 
 ## Important limitations
 
-The current route search uses OJP 2.0 to resolve station names and request public-transport connections. It does not yet calculate ticket prices. Adult count and travel class are collected in the UI but are not yet passed into fare calculation.
+The current route search uses OJP 2.0 to resolve station names and request public-transport connections. The route endpoint now submits each returned OJP 2.0 Trip to OJP Fare for standard and HTA (Half Fare Travelcard) indicative quotes. The selected travel class is passed to the fare request. Adult totals in the UI are currently estimated by multiplying the single-adult quote; validate this assumption before production use.
 
 OJP Fare is a separate service that needs a complete OJP Trip in its request. Its current service status and price quotes must be treated as beta / non-binding; final prices and conditions must be confirmed with the transport provider.
 
