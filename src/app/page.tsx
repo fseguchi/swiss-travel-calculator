@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowRight, Plus, TrainFront, Ship, ShieldCheck, Route, Wallet, MapPinned, LoaderCircle } from "lucide-react";
 
 type Stop = { id: number; from: string; to: string };
@@ -70,6 +70,43 @@ function formatDuration(value: string | null) {
   const hours = Number(match[1] ?? 0);
   const minutes = Number(match[2] ?? 0);
   return [hours ? `${hours}h` : "", minutes ? `${minutes}m` : ""].filter(Boolean).join(" ") || "<1m";
+}
+
+
+function LocationAutocomplete({ id, label, placeholder, value, onChange }: { id: string; label: string; placeholder: string; value: string; onChange: (value: string) => void }) {
+  const [suggestions, setSuggestions] = useState<{ id: string; name: string }[]>([]);
+  const [open, setOpen] = useState(false);
+  const [searching, setSearching] = useState(false);
+
+  useEffect(() => {
+    if (value.trim().length < 2) { setSuggestions([]); setOpen(false); return; }
+    let active = true;
+    const timer = setTimeout(async () => {
+      setSearching(true);
+      try {
+        const response = await fetch("/api/locations?q=" + encodeURIComponent(value.trim()));
+        const data = await response.json();
+        if (active) { setSuggestions(data.suggestions ?? []); setOpen(true); }
+      } catch {
+        if (active) setSuggestions([]);
+      } finally {
+        if (active) setSearching(false);
+      }
+    }, 250);
+    return () => { active = false; clearTimeout(timer); };
+  }, [value]);
+
+  return <div className="field location-autocomplete">
+    <label htmlFor={id}>{label}</label>
+    <div className="location-input-wrap">
+      <input id={id} autoComplete="off" value={value} onFocus={() => suggestions.length > 0 && setOpen(true)} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} aria-autocomplete="list" aria-expanded={open} />
+      {searching && <span className="location-searching">Searching…</span>}
+      {open && suggestions.length > 0 && <ul className="location-suggestions" role="listbox">
+        {suggestions.map((item) => <li key={item.id}><button type="button" role="option" onClick={() => { onChange(item.name); setOpen(false); }}>{item.name}</button></li>)}
+      </ul>}
+      {open && !searching && value.trim().length >= 2 && suggestions.length === 0 && <div className="location-no-results">No matching Swiss stop found.</div>}
+    </div>
+  </div>;
 }
 
 export default function Home() {
@@ -255,9 +292,9 @@ export default function Home() {
             </div>
             <p>Tell us where you arrive in Switzerland, where you will stay, and where you leave from. We include both transfer journeys when comparing passes.</p>
             <div className="stay-details-grid">
-              <div className="field"><label htmlFor="arrival-point">Arrival point</label><input id="arrival-point" value={arrivalPoint} onChange={(event) => { setArrivalPoint(event.target.value); setResults(null); }} placeholder="e.g. Zürich Airport" /></div>
-              <div className="field"><label htmlFor="accommodation">Accommodation location</label><input id="accommodation" value={accommodation} onChange={(event) => { setAccommodation(event.target.value); setResults(null); }} placeholder="e.g. Grindelwald" /></div>
-              <div className="field"><label htmlFor="departure-point">Departure point</label><input id="departure-point" value={departurePoint} onChange={(event) => { setDeparturePoint(event.target.value); setResults(null); }} placeholder="e.g. Zürich Airport" /></div>
+              <LocationAutocomplete id="arrival-point" label="Arrival point" placeholder="Start typing a Swiss station or airport" value={arrivalPoint} onChange={(value) => { setArrivalPoint(value); setResults(null); }} />
+              <LocationAutocomplete id="accommodation" label="Accommodation location" placeholder="Start typing a town, station or stop" value={accommodation} onChange={(value) => { setAccommodation(value); setResults(null); }} />
+              <LocationAutocomplete id="departure-point" label="Departure point" placeholder="Start typing a Swiss station or airport" value={departurePoint} onChange={(value) => { setDeparturePoint(value); setResults(null); }} />
             </div>
           </div>
           <section className="attraction-picker">
