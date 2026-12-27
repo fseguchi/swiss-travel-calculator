@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Plus, TrainFront, Ship, ShieldCheck, Route, Wallet, MapPinned, LoaderCircle } from "lucide-react";
 
 type Stop = { id: number; from: string; to: string };
@@ -77,8 +77,16 @@ function LocationAutocomplete({ id, label, placeholder, value, onChange }: { id:
   const [suggestions, setSuggestions] = useState<{ id: string; name: string }[]>([]);
   const [open, setOpen] = useState(false);
   const [searching, setSearching] = useState(false);
+  const selectedValue = useRef<string | null>(null);
 
   useEffect(() => {
+    if (selectedValue.current === value) {
+      setSuggestions([]);
+      setOpen(false);
+      setSearching(false);
+      return;
+    }
+    selectedValue.current = null;
     if (value.trim().length < 2) { setSuggestions([]); setOpen(false); return; }
     let active = true;
     const timer = setTimeout(async () => {
@@ -102,7 +110,7 @@ function LocationAutocomplete({ id, label, placeholder, value, onChange }: { id:
       <input id={id} autoComplete="off" value={value} onFocus={() => suggestions.length > 0 && setOpen(true)} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} aria-autocomplete="list" aria-expanded={open} />
       {searching && <span className="location-searching">Searching…</span>}
       {open && suggestions.length > 0 && <ul className="location-suggestions" role="listbox">
-        {suggestions.map((item) => <li key={item.id}><button type="button" role="option" onClick={() => { onChange(item.name); setOpen(false); }}>{item.name}</button></li>)}
+        {suggestions.map((item) => <li key={item.id}><button type="button" role="option" onClick={() => { selectedValue.current = item.name; setSuggestions([]); setOpen(false); onChange(item.name); }}>{item.name}</button></li>)}
       </ul>}
       {open && !searching && value.trim().length >= 2 && suggestions.length === 0 && <div className="location-no-results">No matching Swiss stop found.</div>}
     </div>
