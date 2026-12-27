@@ -266,16 +266,23 @@ export default function Home() {
               <span className="live-tag">{selectedAttractions.length} selected</span>
             </div>
             <p>Select every attraction on your wish list. We will use these choices to build the daily route and compare the passes that cover each journey.</p>
-            <div className="attraction-grid">
-              {jungfrauAttractions.map((attraction) => (
-                <label className={"attraction-choice " + (selectedAttractions.includes(attraction.id) ? "selected" : "")} key={attraction.id}>
-                  <input type="checkbox" checked={selectedAttractions.includes(attraction.id)} onChange={(event) => {
-                    setSelectedAttractions((current) => event.target.checked ? [...current, attraction.id] : current.filter((id) => id !== attraction.id));
-                    setResults(null);
-                  }} />
-                  <span className="attraction-check" aria-hidden="true">{selectedAttractions.includes(attraction.id) ? "✓" : ""}</span>
-                  <span className="attraction-copy"><strong>{attraction.name}</strong><small>{attraction.area}</small></span>
-                </label>
+            <div className="attraction-shortcuts">
+              {suggestedDayGroups.map((group) => (
+                <div className="attraction-group" key={group.name}>
+                  <div className="attraction-group-heading"><strong>{group.name}</strong><small>{group.note}</small></div>
+                  <div className="attraction-grid">
+                    {jungfrauAttractions.filter((attraction) => group.ids.includes(attraction.id)).map((attraction) => (
+                      <label className={"attraction-choice " + (selectedAttractions.includes(attraction.id) ? "selected" : "")} key={attraction.id}>
+                        <input type="checkbox" checked={selectedAttractions.includes(attraction.id)} onChange={(event) => {
+                          setSelectedAttractions((current) => event.target.checked ? [...current, attraction.id] : current.filter((id) => id !== attraction.id));
+                          setResults(null);
+                        }} />
+                        <span className="attraction-check" aria-hidden="true">{selectedAttractions.includes(attraction.id) ? "✓" : ""}</span>
+                        <span className="attraction-copy"><strong>{attraction.name}</strong><small>{attraction.area}</small></span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
               ))}
             </div>
           </section>
