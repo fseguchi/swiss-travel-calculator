@@ -213,3 +213,6 @@ h1 span { color: var(--green); }
 .location-suggestions button { display: block; width: 100%; padding: 10px 11px; border: 0; border-radius: 6px; background: transparent; color: #26352c; text-align: left; font: inherit; cursor: pointer; }
 .location-suggestions button:hover, .location-suggestions button:focus { background: #f0f5ef; outline: none; }
 .location-no-results { position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; right: 0; padding: 12px; background: #fff; border: 1px solid #dce3dc; border-radius: 10px; color: #778078; font-size: 12px; box-shadow: 0 12px 30px rgba(20,35,25,.14); }
+
+
+.attraction-copy .attraction-route-note { display: block; margin-top: 5px; color: #65736a; font-size: 11px; line-height: 1.45; font-weight: 400; }
