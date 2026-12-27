@@ -99,6 +99,32 @@ export default function Home() {
     }
   }
 
+  const passPrices = {
+    second: { standard: [254, 309, 399, 439, 499], flex: [289, 349, 424, 459, 519] },
+    first: { standard: [405, 492, 634, 697, 787], flex: [461, 555, 674, 729, 819] }
+  };
+  const passDurations = [3, 4, 6, 8, 15];
+  const selectedDays = Number(tripDays);
+  const passIndex = passDurations.findIndex((days) => days >= selectedDays);
+  const fareTotals = results?.reduce((totals, itinerary) => {
+    const standard = itinerary.options.flatMap((option) => option.fares?.standard.products ?? []).map((fare) => fare.price).filter(Number.isFinite);
+    const half = itinerary.options.flatMap((option) => option.fares?.halfFare.products ?? []).map((fare) => fare.price).filter(Number.isFinite);
+    if (standard.length) totals.standard += Math.min(...standard);
+    else totals.standardAvailable = false;
+    if (half.length) totals.halfFare += Math.min(...half);
+    else totals.halfFareAvailable = false;
+    return totals;
+  }, { standard: 0, halfFare: 0, standardAvailable: true, halfFareAvailable: true });
+  const classPrices = travelClass === "1st class" ? passPrices.first : passPrices.second;
+  const adultCount = Number(adults);
+  const passComparison = tripDays && fareTotals ? {
+    standardTickets: fareTotals.standardAvailable ? fareTotals.standard * adultCount : null,
+    halfFareWithCard: fareTotals.halfFareAvailable ? (fareTotals.halfFare + 150) * adultCount : null,
+    travelPass: passIndex >= 0 ? classPrices.standard[passIndex] * adultCount : null,
+    flexPass: passIndex >= 0 ? classPrices.flex[passIndex] * adultCount : null,
+    coveredDays: passIndex >= 0 ? passDurations[passIndex] : null
+  } : null;
+
   const today = new Date().toISOString().slice(0, 10);
 
   return (
@@ -239,6 +265,38 @@ export default function Home() {
                   )}
                 </div>
               ))}
+              {passComparison && (
+                <section className="pass-comparison">
+                  <div className="pass-comparison-heading">
+                    <div><span className="eyebrow">Your trip cost overview</span><h3>Tickets vs. travel passes</h3></div>
+                    <span className="live-tag">{tripDays} travel days · {adults} adult(s)</span>
+                  </div>
+                  <p className="pass-intro">Estimated comparison for the route segments above, using the cheapest returned connection on each segment.</p>
+                  <div className="pass-grid">
+                    <article className="pass-card">
+                      <span className="pass-type">Individual tickets</span>
+                      <strong>{passComparison.standardTickets !== null ? `CHF ${passComparison.standardTickets.toFixed(2)}` : "Price unavailable"}</strong>
+                      <small>Standard fares for the listed journeys</small>
+                    </article>
+                    <article className="pass-card">
+                      <span className="pass-type">Half Fare Card + tickets</span>
+                      <strong>{passComparison.halfFareWithCard !== null ? `CHF ${passComparison.halfFareWithCard.toFixed(2)}` : "Price unavailable"}</strong>
+                      <small>Includes CHF 150 Half Fare Card per adult</small>
+                    </article>
+                    <article className="pass-card">
+                      <span className="pass-type">Swiss Travel Pass</span>
+                      <strong>{passComparison.travelPass !== null ? `CHF ${passComparison.travelPass.toFixed(2)}` : "Not available for this duration"}</strong>
+                      <small>{passComparison.coveredDays ? `${passComparison.coveredDays} consecutive days · unlimited covered transport` : "Available for 3, 4, 6, 8 or 15 days"}</small>
+                    </article>
+                    <article className="pass-card">
+                      <span className="pass-type">Swiss Travel Pass Flex</span>
+                      <strong>{passComparison.flexPass !== null ? `CHF ${passComparison.flexPass.toFixed(2)}` : "Not available for this duration"}</strong>
+                      <small>{passComparison.coveredDays ? `${passComparison.coveredDays} selectable days within one month` : "Available for 3, 4, 6, 8 or 15 days"}</small>
+                    </article>
+                  </div>
+                  <p className="disclaimer">Indicative adult pass prices in CHF; pass prices are multiplied by the number of adults. Individual-ticket totals include only the route segments searched, not additional journeys during the stay. The Half Fare Card estimate assumes CHF 150 per adult and does not include any other trips. Pass validity and coverage vary by service; confirm before purchase.</p>
+                </section>
+              )}
               <p className="disclaimer">{notice} Prices are indicative fare-service quotes for the selected class. Adult totals are estimated by multiplying the returned single-adult fare.</p>
             </div>
           )}
