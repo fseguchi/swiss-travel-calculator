@@ -15,6 +15,24 @@ type RouteOption = {
   fares?: { standard: { products: { id: string; name: string; price: number; currency: string; travelClass: string }[]; error?: string }; halfFare: { products: { id: string; name: string; price: number; currency: string; travelClass: string }[]; error?: string } } | null;
 };
 type ItineraryResult = { from: string; to: string; options: RouteOption[] };
+type Attraction = { id: string; name: string; area: string };
+const jungfrauAttractions: Attraction[] = [
+  { id: "kleine-scheidegg", name: "Kleine Scheidegg", area: "Jungfrau high-alpine railway" },
+  { id: "jungfraujoch", name: "Jungfraujoch – Top of Europe", area: "High-alpine excursion" },
+  { id: "lauterbrunnen", name: "Lauterbrunnen", area: "Valley & village" },
+  { id: "schilthorn", name: "Schilthorn – Piz Gloria", area: "Mountain excursion" },
+  { id: "murren", name: "Mürren", area: "Mountain village" },
+  { id: "gimmelwald", name: "Gimmelwald", area: "Mountain village" },
+  { id: "grindelwald-first", name: "Grindelwald-First", area: "Mountain & activities" },
+  { id: "harder-kulm", name: "Harder Kulm", area: "Interlaken viewpoint" },
+  { id: "lake-brienz", name: "Lake Brienz – boat trip", area: "Lake & boat" },
+  { id: "lake-thun", name: "Lake Thun – boat trip", area: "Lake & boat" },
+  { id: "schynige-platte", name: "Schynige Platte", area: "Mountain railway" },
+  { id: "wengen", name: "Wengen", area: "Car-free mountain village" },
+  { id: "grindelwald", name: "Grindelwald village", area: "Village" },
+  { id: "niederhorn", name: "Niederhorn", area: "Mountain excursion" }
+];
+
 
 const initialStops: Stop[] = [
   { id: 1, from: "Zürich HB", to: "Lucerne" },
@@ -46,6 +64,7 @@ export default function Home() {
   const [arrivalPoint, setArrivalPoint] = useState("");
   const [accommodation, setAccommodation] = useState("");
   const [departurePoint, setDeparturePoint] = useState("");
+  const [selectedAttractions, setSelectedAttractions] = useState<string[]>([]);
   const [results, setResults] = useState<ItineraryResult[] | null>(null);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
@@ -72,11 +91,19 @@ export default function Home() {
     setError("");
     setResults(null);
     if (!travelDate) {
-      setError("Please choose a future travel date first.");
+      setError("Please choose your arrival date first.");
       return;
     }
-    if (!stops.length || stops.some((stop) => !stop.from.trim() || !stop.to.trim())) {
-      setError("Please complete every origin and destination.");
+    if (!arrivalPoint.trim() || !accommodation.trim() || !departurePoint.trim()) {
+      setError("Please enter your arrival point, accommodation location and departure point.");
+      return;
+    }
+    if (!selectedAttractions.length) {
+      setError("Please select at least one attraction.");
+      return;
+    }
+    if (!tripDays) {
+      setError("Please select how many days you have for your Jungfrau trip.");
       return;
     }
     setLoading(true);
@@ -86,12 +113,13 @@ export default function Home() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           date: travelDate,
-          segments: stops.map(({ from, to }) => ({ from, to })),
+          segments: [],
           travelClass,
-          tripDays: tripDays ? Number(tripDays) : null,
+          tripDays: Number(tripDays),
           arrivalPoint: arrivalPoint.trim(),
           accommodation: accommodation.trim(),
-          departurePoint: departurePoint.trim()
+          departurePoint: departurePoint.trim(),
+          attractions: selectedAttractions
         })
       });
       const data = await response.json();
@@ -202,51 +230,45 @@ export default function Home() {
             <span className="live-tag">OJP 2.0 ROUTE SEARCH</span>
           </div>
 
-          <div className="route-list">
-            {stops.map((stop, index) => (
-              <div className="route-row" key={stop.id}>
-                <div className="field">
-                  <label htmlFor={`from-${stop.id}`}>{index === 0 ? "Starting point" : `Stop ${index + 1} · From`}</label>
-                  <input id={`from-${stop.id}`} value={stop.from} onChange={(event) => updateStop(stop.id, "from", event.target.value)} placeholder="e.g. Zürich HB" />
-                </div>
-                <div className="field">
-                  <label htmlFor={`to-${stop.id}`}>Destination</label>
-                  <input id={`to-${stop.id}`} value={stop.to} onChange={(event) => updateStop(stop.id, "to", event.target.value)} placeholder="e.g. Zermatt" />
-                </div>
-                <button className="remove-stop" type="button" onClick={() => removeStop(stop.id)} aria-label="Remove route" title="Remove route">×</button>
-              </div>
-            ))}
-          </div>
-
-          <div className="planner-actions">
-            <button className="add-stop" type="button" onClick={addStop}><Plus size={14} /> Add another route</button>
-            <button className="primary-btn" type="button" onClick={compareRoutes} disabled={loading}>
-              {loading ? <><LoaderCircle className="spin" size={15} /> Searching Swiss connections…</> : <>Find my connections <ArrowRight size={15} /></>}
-            </button>
-          </div>
 
           <div className="stay-details">
             <div className="stay-details-heading">
-              <div><span className="eyebrow">Your stay &amp; transfer</span><h3>Where are you staying?</h3></div>
-              <span className="optional-label">Needed for a complete pass comparison</span>
+              <div><span className="eyebrow">01 · Your travel transfers</span><h3>Arrival, accommodation &amp; departure</h3></div>
+              <span className="optional-label">All three locations are required</span>
             </div>
-            <p>Include the journey from your arrival point to your accommodation and the return journey to your departure point. This can change which Swiss pass offers the best value.</p>
+            <p>Tell us where you arrive in Switzerland, where you will stay, and where you leave from. We include both transfer journeys when comparing passes.</p>
             <div className="stay-details-grid">
-              <div className="field">
-                <label htmlFor="arrival-point">Arrival point <span className="optional-label">(airport or station)</span></label>
-                <input id="arrival-point" value={arrivalPoint} onChange={(event) => { setArrivalPoint(event.target.value); setResults(null); }} placeholder="e.g. Zürich Airport" />
-              </div>
-              <div className="field">
-                <label htmlFor="accommodation">Accommodation location</label>
-                <input id="accommodation" value={accommodation} onChange={(event) => { setAccommodation(event.target.value); setResults(null); }} placeholder="e.g. Grindelwald, Interlaken Ost" />
-              </div>
-              <div className="field">
-                <label htmlFor="departure-point">Departure point <span className="optional-label">(airport or station)</span></label>
-                <input id="departure-point" value={departurePoint} onChange={(event) => { setDeparturePoint(event.target.value); setResults(null); }} placeholder="e.g. Zürich Airport" />
-              </div>
+              <div className="field"><label htmlFor="arrival-point">Arrival point</label><input id="arrival-point" value={arrivalPoint} onChange={(event) => { setArrivalPoint(event.target.value); setResults(null); }} placeholder="e.g. Zürich Airport" /></div>
+              <div className="field"><label htmlFor="accommodation">Accommodation location</label><input id="accommodation" value={accommodation} onChange={(event) => { setAccommodation(event.target.value); setResults(null); }} placeholder="e.g. Grindelwald" /></div>
+              <div className="field"><label htmlFor="departure-point">Departure point</label><input id="departure-point" value={departurePoint} onChange={(event) => { setDeparturePoint(event.target.value); setResults(null); }} placeholder="e.g. Zürich Airport" /></div>
             </div>
           </div>
-
+          <section className="attraction-picker">
+            <div className="stay-details-heading">
+              <div><span className="eyebrow">02 · Your must-see places</span><h3>Which attractions do you want to visit?</h3></div>
+              <span className="live-tag">{selectedAttractions.length} selected</span>
+            </div>
+            <p>Select every attraction on your wish list. We will use these choices to build the daily route and compare the passes that cover each journey.</p>
+            <div className="attraction-grid">
+              {jungfrauAttractions.map((attraction) => (
+                <label className={"attraction-choice " + (selectedAttractions.includes(attraction.id) ? "selected" : "")} key={attraction.id}>
+                  <input type="checkbox" checked={selectedAttractions.includes(attraction.id)} onChange={(event) => {
+                    setSelectedAttractions((current) => event.target.checked ? [...current, attraction.id] : current.filter((id) => id !== attraction.id));
+                    setResults(null);
+                  }} />
+                  <span className="attraction-check" aria-hidden="true">{selectedAttractions.includes(attraction.id) ? "✓" : ""}</span>
+                  <span className="attraction-copy"><strong>{attraction.name}</strong><small>{attraction.area}</small></span>
+                </label>
+              ))}
+            </div>
+          </section>
+          <div className="trip-options trip-options-final">
+            <div className="field"><label htmlFor="adults">03 · Travellers</label><select id="adults" value={adults} onChange={(event) => setAdults(event.target.value)}><option value="1">1 adult</option><option value="2">2 adults</option><option value="3">3 adults</option><option value="4">4 adults</option><option value="5">5 adults</option><option value="6">6 adults</option></select></div>
+            <div className="field"><label htmlFor="trip-days">04 · Number of days</label><select id="trip-days" value={tripDays} onChange={(event) => { setTripDays(event.target.value); setResults(null); }}><option value="">Select days</option>{Array.from({ length: 30 }, (_, index) => index + 1).map((days) => <option key={days} value={days}>{days} {days === 1 ? "day" : "days"}</option>)}</select></div>
+            <div className="field"><label htmlFor="travel-class">05 · Travel class</label><select id="travel-class" value={travelClass} onChange={(event) => setTravelClass(event.target.value)}><option>2nd class</option><option>1st class</option></select></div>
+            <div className="field"><label htmlFor="date">Travel date</label><input id="date" type="date" min={today} value={travelDate} onChange={(event) => { setTravelDate(event.target.value); setResults(null); setError(""); }} /></div>
+          </div>
+          <div className="planner-actions"><button className="primary-btn" type="button" onClick={compareRoutes} disabled={loading}>{loading ? <><LoaderCircle className="spin" size={15} /> Preparing your trip…</> : <>Compare my Jungfrau trip <ArrowRight size={15} /></>}</button></div>
           <div className="trip-options">
             <div className="field">
               <label htmlFor="date">Travel date</label>
