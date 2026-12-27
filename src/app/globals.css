@@ -203,3 +203,13 @@ h1 span { color: var(--green); }
 .attraction-group-heading { display:flex; flex-direction:column; gap:4px; margin-bottom:10px; }
 .attraction-group-heading strong { font-size:13px; font-weight:800; }
 .attraction-group-heading small { color:var(--muted); font-size:10px; line-height:1.5; }
+
+
+/* Swiss station autocomplete */
+.location-autocomplete { min-width: 0; }
+.location-input-wrap { position: relative; }
+.location-searching { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: 11px; color: #778078; pointer-events: none; }
+.location-suggestions { position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; right: 0; max-height: 250px; overflow-y: auto; margin: 0; padding: 5px; list-style: none; background: #fff; border: 1px solid #dce3dc; border-radius: 10px; box-shadow: 0 12px 30px rgba(20,35,25,.14); }
+.location-suggestions button { display: block; width: 100%; padding: 10px 11px; border: 0; border-radius: 6px; background: transparent; color: #26352c; text-align: left; font: inherit; cursor: pointer; }
+.location-suggestions button:hover, .location-suggestions button:focus { background: #f0f5ef; outline: none; }
+.location-no-results { position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; right: 0; padding: 12px; background: #fff; border: 1px solid #dce3dc; border-radius: 10px; color: #778078; font-size: 12px; box-shadow: 0 12px 30px rgba(20,35,25,.14); }
