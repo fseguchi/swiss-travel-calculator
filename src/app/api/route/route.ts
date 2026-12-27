@@ -252,18 +252,19 @@ function buildFareRequest(tripXml: string, timestamp: string, travelClass: strin
 }
 
 async function requestFare(tripXml: string, timestamp: string, travelClass: string, halfFare: boolean, token: string): Promise<{ products: FareProduct[]; error?: string }> {
-  const response = await fetch("https://api.opentransportdata.swiss/ojpfare", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/xml; charset=utf-8",
-      Accept: "application/xml"
-    },
-    body: buildFareRequest(tripXml, timestamp, travelClass, halfFare),
-    signal: AbortSignal.timeout(20000),
-    cache: "no-store"
-  });
-  const body = await response.text();
+  try {
+    const response = await fetch("https://api.opentransportdata.swiss/ojpfare", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/xml; charset=utf-8",
+        Accept: "application/xml"
+      },
+      body: buildFareRequest(tripXml, timestamp, travelClass, halfFare),
+      signal: AbortSignal.timeout(20000),
+      cache: "no-store"
+    });
+    const body = await response.text();
   if (!response.ok) {
     const detail = body.replace(/<[^>]*>/g, " ").replace(/\\s+/g, " ").trim().slice(0, 220);
     return { products: [], error: `HTTP ${response.status}${detail ? `: ${detail}` : ""}` };
@@ -286,7 +287,11 @@ async function requestFare(tripXml: string, timestamp: string, travelClass: stri
     error: fareResult || tripFareResult
       ? "Fare response contained a result but no readable FareProduct price."
       : `No fare result was returned by the service (response: ${responseKeys || "empty"}).`
-  };
+    };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Unknown fare-service network error.";
+    return { products: [], error: `Fare request failed: ${message.slice(0, 180)}` };
+  }
 }
 
 async function priceTrips(tripXmls: string[], timestamp: string, travelClass: string, token: string) {
