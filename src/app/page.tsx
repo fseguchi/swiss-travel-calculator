@@ -15,7 +15,7 @@ type RouteOption = {
   fares?: { standard: { products: { id: string; name: string; price: number; currency: string; travelClass: string }[]; error?: string }; halfFare: { products: { id: string; name: string; price: number; currency: string; travelClass: string }[]; error?: string } } | null;
 };
 type ItineraryResult = { from: string; to: string; options: RouteOption[] };
-type Attraction = { id: string; name: string; area: string; zone: string };
+type Attraction = { id: string; name: string; area: string; zone: string; routeNote?: string };
 const jungfrauAttractions: Attraction[] = [
   { id: "lauterbrunnen", name: "Lauterbrunnen village & valley", area: "Waterfalls, Staubbach Falls", zone: "Lauterbrunnen Valley" },
   { id: "trummelbach", name: "Trümmelbach Falls", area: "Glacier waterfalls", zone: "Lauterbrunnen Valley" },
@@ -32,23 +32,26 @@ const jungfrauAttractions: Attraction[] = [
   { id: "jungfraujoch", name: "Jungfraujoch – Top of Europe", area: "High-alpine excursion", zone: "Jungfrau high alpine" },
   { id: "eigergletscher", name: "Eigergletscher", area: "Eiger views & hiking", zone: "Jungfrau high alpine" },
   { id: "wengernalp", name: "Wengernalp", area: "Mountain railway & hiking", zone: "Jungfrau high alpine" },
-  { id: "harder-kulm", name: "Harder Kulm", area: "Interlaken viewpoint", zone: "Interlaken & lakes" },
-  { id: "lake-brienz", name: "Lake Brienz boat cruise", area: "Boat trip & lakeside villages", zone: "Interlaken & lakes" },
-  { id: "giessbach", name: "Giessbach Falls", area: "Waterfall & historic hotel", zone: "Interlaken & lakes" },
-  { id: "brienzer-rothorn", name: "Brienzer Rothorn", area: "Historic mountain railway", zone: "Interlaken & lakes" },
-  { id: "lake-thun", name: "Lake Thun boat cruise", area: "Boat trip & castles", zone: "Interlaken & lakes" },
-  { id: "niederhorn", name: "Niederhorn", area: "Mountain panorama & trails", zone: "Interlaken & lakes" },
-  { id: "schynige-platte", name: "Schynige Platte", area: "Historic railway & alpine garden", zone: "Interlaken & lakes" },
-  { id: "st-beatus", name: "St. Beatus Caves", area: "Caves & waterfalls", zone: "Interlaken & lakes" },
-  { id: "isar", name: "Iseltwald", area: "Lakeside village", zone: "Interlaken & lakes" }
+  { id: "harder-kulm", name: "Harder Kulm", area: "Interlaken viewpoint", zone: "Interlaken", routeNote: "Plan the funicular up and down from Interlaken." },
+  { id: "lake-brienz-cruise", name: "Lake Brienz – Round Trip Boat Cruise", area: "Round trip boat journey from Interlaken Ost", zone: "Lake Brienz", routeNote: "Plan a return boat itinerary; check the seasonal boat timetable." },
+  { id: "iseltwald", name: "Iseltwald", area: "Lakeside village and harbour", zone: "Lake Brienz", routeNote: "Include the land transfer between Iseltwald and the nearest suitable bus or train connection; do not assume a boat stop is available at the required time." },
+  { id: "giessbach", name: "Giessbach Falls", area: "Waterfalls and Grandhotel Giessbach", zone: "Lake Brienz", routeNote: "Plan boat access when operating, plus the Giessbach funicular if needed; verify seasonal services." },
+  { id: "brienz", name: "Brienz", area: "Lakeside village", zone: "Lake Brienz", routeNote: "Include the land connection from Brienz to the next suitable train or bus station for the onward or return journey." },
+  { id: "lake-thun-cruise", name: "Lake Thun – Round Trip Boat Cruise", area: "Round trip boat journey on Lake Thun", zone: "Lake Thun", routeNote: "Plan a round trip by boat when selected on its own; check seasonal boat schedules." },
+  { id: "spiez", name: "Spiez", area: "Castle, bay and lakeside town", zone: "Lake Thun", routeNote: "Allow boat travel for the outbound leg when selected with the cruise; plan the return by train or bus, not by boat." },
+  { id: "thun", name: "Thun", area: "Old town, castle and lakeside", zone: "Lake Thun", routeNote: "Allow boat travel for the outbound leg when selected with the cruise; plan the return by train or bus, not by boat." },
+  { id: "niederhorn", name: "Niederhorn", area: "Mountain panorama and trails", zone: "Lake Thun", routeNote: "Include the cable car up and down, then the bus connection back to Interlaken." },
+  { id: "schynige-platte", name: "Schynige Platte", area: "Historic railway and alpine garden", zone: "Schynige Platte", routeNote: "Plan the mountain railway up and down; check seasonal operation." },
+  { id: "st-beatus", name: "St. Beatus Caves", area: "Caves and waterfalls", zone: "Lake Thun", routeNote: "Connect by bus or boat according to the selected route and operating timetable." }
 ];
 const suggestedDayGroups = [
-  { name: "Lauterbrunnen Valley & Schilthorn", ids: ["lauterbrunnen","trummelbach","murren","gimmelwald","birg","schilthorn"], note: "A natural geographic cluster; the full list may be too much for one day, so the optimizer should select a feasible subset." },
+  { name: "Lauterbrunnen Valley & Schilthorn", ids: ["lauterbrunnen","trummelbach","murren","gimmelwald","birg","schilthorn"], note: "A geographic cluster; the optimizer must check travel times, lift connections and opening schedules before assigning a full day." },
   { name: "Grindelwald & First", ids: ["grindelwald","grindelwald-first","bachalpsee","pfingstegg"], note: "First and Bachalpsee pair naturally; allow time for the hike and activities." },
   { name: "Jungfrau high alpine", ids: ["kleine-scheidegg","eigergletscher","jungfraujoch","wengernalp"], note: "Combine according to railway timetable, weather and time at Jungfraujoch." },
-  { name: "Interlaken & Lake Brienz", ids: ["harder-kulm","lake-brienz","giessbach","isar"], note: "Boat timetable and seasonal operation determine the feasible order." },
-  { name: "Lake Thun & western lakeside", ids: ["lake-thun","st-beatus","niederhorn"], note: "Plan around boat and mountain lift schedules." },
-  { name: "Schynige Platte & panorama", ids: ["schynige-platte"], note: "Usually best treated as a dedicated mountain excursion." }
+  { name: "Interlaken", ids: ["harder-kulm"], note: "Harder Kulm only; include the funicular up and down from Interlaken." },
+  { name: "Lake Brienz", ids: ["lake-brienz-cruise","iseltwald","giessbach","brienz"], note: "Boat cruise plus selected lakeside stops. Iseltwald and Brienz require a verified onward/return bus or train connection when leaving the lake route." },
+  { name: "Lake Thun", ids: ["lake-thun-cruise","spiez","thun","st-beatus","niederhorn"], note: "Spiez and Thun return by land transport, not boat. Niederhorn requires cable car up and down, then a bus connection to Interlaken." },
+  { name: "Schynige Platte", ids: ["schynige-platte"], note: "Usually best treated as a dedicated mountain excursion; include the mountain railway return journey." }
 ];
 
 const initialStops: Stop[] = [
@@ -323,7 +326,7 @@ export default function Home() {
                           setResults(null);
                         }} />
                         <span className="attraction-check" aria-hidden="true">{selectedAttractions.includes(attraction.id) ? "✓" : ""}</span>
-                        <span className="attraction-copy"><strong>{attraction.name}</strong><small>{attraction.area}</small></span>
+                        <span className="attraction-copy"><strong>{attraction.name}</strong><small>{attraction.area}</small>{attraction.routeNote && <small className="attraction-route-note">{attraction.routeNote}</small>}</span>
                       </label>
                     ))}
                   </div>
