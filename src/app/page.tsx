@@ -15,24 +15,41 @@ type RouteOption = {
   fares?: { standard: { products: { id: string; name: string; price: number; currency: string; travelClass: string }[]; error?: string }; halfFare: { products: { id: string; name: string; price: number; currency: string; travelClass: string }[]; error?: string } } | null;
 };
 type ItineraryResult = { from: string; to: string; options: RouteOption[] };
-type Attraction = { id: string; name: string; area: string };
+type Attraction = { id: string; name: string; area: string; zone: string };
 const jungfrauAttractions: Attraction[] = [
-  { id: "kleine-scheidegg", name: "Kleine Scheidegg", area: "Jungfrau high-alpine railway" },
-  { id: "jungfraujoch", name: "Jungfraujoch – Top of Europe", area: "High-alpine excursion" },
-  { id: "lauterbrunnen", name: "Lauterbrunnen", area: "Valley & village" },
-  { id: "schilthorn", name: "Schilthorn – Piz Gloria", area: "Mountain excursion" },
-  { id: "murren", name: "Mürren", area: "Mountain village" },
-  { id: "gimmelwald", name: "Gimmelwald", area: "Mountain village" },
-  { id: "grindelwald-first", name: "Grindelwald-First", area: "Mountain & activities" },
-  { id: "harder-kulm", name: "Harder Kulm", area: "Interlaken viewpoint" },
-  { id: "lake-brienz", name: "Lake Brienz – boat trip", area: "Lake & boat" },
-  { id: "lake-thun", name: "Lake Thun – boat trip", area: "Lake & boat" },
-  { id: "schynige-platte", name: "Schynige Platte", area: "Mountain railway" },
-  { id: "wengen", name: "Wengen", area: "Car-free mountain village" },
-  { id: "grindelwald", name: "Grindelwald village", area: "Village" },
-  { id: "niederhorn", name: "Niederhorn", area: "Mountain excursion" }
+  { id: "lauterbrunnen", name: "Lauterbrunnen village & valley", area: "Waterfalls, Staubbach Falls", zone: "Lauterbrunnen Valley" },
+  { id: "trummelbach", name: "Trümmelbach Falls", area: "Glacier waterfalls", zone: "Lauterbrunnen Valley" },
+  { id: "wengen", name: "Wengen", area: "Car-free mountain village", zone: "Lauterbrunnen Valley" },
+  { id: "murren", name: "Mürren", area: "Mountain village", zone: "Lauterbrunnen Valley" },
+  { id: "gimmelwald", name: "Gimmelwald", area: "Traditional alpine village", zone: "Lauterbrunnen Valley" },
+  { id: "schilthorn", name: "Schilthorn – Piz Gloria", area: "Summit & Skyline Walk", zone: "Lauterbrunnen Valley" },
+  { id: "birg", name: "Birg – Thrill Walk", area: "Mountain viewpoint & cliff walk", zone: "Lauterbrunnen Valley" },
+  { id: "grindelwald", name: "Grindelwald village", area: "Village & viewpoints", zone: "Grindelwald" },
+  { id: "grindelwald-first", name: "Grindelwald-First", area: "Cliff Walk, activities", zone: "Grindelwald" },
+  { id: "bachalpsee", name: "Bachalpsee", area: "Mountain lake hike from First", zone: "Grindelwald" },
+  { id: "pfingstegg", name: "Pfingstegg", area: "Cable car, toboggan & fly line", zone: "Grindelwald" },
+  { id: "kleine-scheidegg", name: "Kleine Scheidegg", area: "Mountain pass & railway", zone: "Jungfrau high alpine" },
+  { id: "jungfraujoch", name: "Jungfraujoch – Top of Europe", area: "High-alpine excursion", zone: "Jungfrau high alpine" },
+  { id: "eigergletscher", name: "Eigergletscher", area: "Eiger views & hiking", zone: "Jungfrau high alpine" },
+  { id: "wengernalp", name: "Wengernalp", area: "Mountain railway & hiking", zone: "Jungfrau high alpine" },
+  { id: "harder-kulm", name: "Harder Kulm", area: "Interlaken viewpoint", zone: "Interlaken & lakes" },
+  { id: "lake-brienz", name: "Lake Brienz boat cruise", area: "Boat trip & lakeside villages", zone: "Interlaken & lakes" },
+  { id: "giessbach", name: "Giessbach Falls", area: "Waterfall & historic hotel", zone: "Interlaken & lakes" },
+  { id: "brienzer-rothorn", name: "Brienzer Rothorn", area: "Historic mountain railway", zone: "Interlaken & lakes" },
+  { id: "lake-thun", name: "Lake Thun boat cruise", area: "Boat trip & castles", zone: "Interlaken & lakes" },
+  { id: "niederhorn", name: "Niederhorn", area: "Mountain panorama & trails", zone: "Interlaken & lakes" },
+  { id: "schynige-platte", name: "Schynige Platte", area: "Historic railway & alpine garden", zone: "Interlaken & lakes" },
+  { id: "st-beatus", name: "St. Beatus Caves", area: "Caves & waterfalls", zone: "Interlaken & lakes" },
+  { id: "isar", name: "Iseltwald", area: "Lakeside village", zone: "Interlaken & lakes" }
 ];
-
+const suggestedDayGroups = [
+  { name: "Lauterbrunnen Valley & Schilthorn", ids: ["lauterbrunnen","trummelbach","murren","gimmelwald","birg","schilthorn"], note: "A natural geographic cluster; the full list may be too much for one day, so the optimizer should select a feasible subset." },
+  { name: "Grindelwald & First", ids: ["grindelwald","grindelwald-first","bachalpsee","pfingstegg"], note: "First and Bachalpsee pair naturally; allow time for the hike and activities." },
+  { name: "Jungfrau high alpine", ids: ["kleine-scheidegg","eigergletscher","jungfraujoch","wengernalp"], note: "Combine according to railway timetable, weather and time at Jungfraujoch." },
+  { name: "Interlaken & Lake Brienz", ids: ["harder-kulm","lake-brienz","giessbach","isar"], note: "Boat timetable and seasonal operation determine the feasible order." },
+  { name: "Lake Thun & western lakeside", ids: ["lake-thun","st-beatus","niederhorn"], note: "Plan around boat and mountain lift schedules." },
+  { name: "Schynige Platte & panorama", ids: ["schynige-platte"], note: "Usually best treated as a dedicated mountain excursion." }
+];
 
 const initialStops: Stop[] = [
   { id: 1, from: "Zürich HB", to: "Lucerne" },
