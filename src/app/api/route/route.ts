@@ -233,7 +233,7 @@ function buildFareRequest(tripXml: string, timestamp: string, travelClass: strin
   );
   const traveller = halfFare
     ? `<ojp:Traveller><ojp:Age>25</ojp:Age><ojp:EntitlementProducts><ojp:EntitlementProduct><ojp:FareAuthorityRef>NOVA</ojp:FareAuthorityRef><ojp:EntitlementProductRef>HTA</ojp:EntitlementProductRef><ojp:EntitlementProductName>HTA</ojp:EntitlementProductName></ojp:EntitlementProduct></ojp:EntitlementProducts></ojp:Traveller>`
-    : `<ojp:Traveller><ojp:PassengerCategory>Adult</ojp:PassengerCategory></ojp:Traveller>`;
+    : `<ojp:Traveller><ojp:PassengerCategory>Adult</ojp:PassengerCategory><ojp:EntitlementProducts/></ojp:Traveller>`;
   return `<?xml version="1.0" encoding="UTF-8"?>
 <OJP xmlns="${OJP_NS}" xmlns:siri="${SIRI_NS}" xmlns:ojp="${OJP_NS}" version="2.0">
   <OJPRequest>
