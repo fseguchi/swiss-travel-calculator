@@ -32,6 +32,7 @@ const jungfrauAttractions: Attraction[] = [
   { id: "jungfraujoch", name: "Jungfraujoch – Top of Europe", area: "High-alpine excursion", zone: "Jungfrau high alpine" },
   { id: "eigergletscher", name: "Eigergletscher", area: "Eiger views & hiking", zone: "Jungfrau high alpine" },
   { id: "wengernalp", name: "Wengernalp", area: "Mountain railway & hiking", zone: "Jungfrau high alpine" },
+  { id: "interlaken-city", name: "Interlaken city", area: "Town centre, Höheweg, Höhematte and shopping streets", zone: "Interlaken", routeNote: "City visit only; no Harder Kulm funicular is included unless selected separately." },
   { id: "harder-kulm", name: "Harder Kulm", area: "Interlaken viewpoint", zone: "Interlaken", routeNote: "Plan the funicular up and down from Interlaken." },
   { id: "lake-brienz-cruise", name: "Lake Brienz – Round Trip Boat Cruise", area: "Round trip boat journey from Interlaken Ost", zone: "Lake Brienz", routeNote: "Plan a return boat itinerary; check the seasonal boat timetable." },
   { id: "iseltwald", name: "Iseltwald", area: "Lakeside village and harbour", zone: "Lake Brienz", routeNote: "Include the land transfer between Iseltwald and the nearest suitable bus or train connection; do not assume a boat stop is available at the required time." },
@@ -48,7 +49,7 @@ const suggestedDayGroups = [
   { name: "Lauterbrunnen Valley & Schilthorn", ids: ["lauterbrunnen","trummelbach","murren","gimmelwald","birg","schilthorn"], note: "A geographic cluster; the optimizer must check travel times, lift connections and opening schedules before assigning a full day." },
   { name: "Grindelwald & First", ids: ["grindelwald","grindelwald-first","bachalpsee","pfingstegg"], note: "First and Bachalpsee pair naturally; allow time for the hike and activities." },
   { name: "Jungfrau high alpine", ids: ["kleine-scheidegg","eigergletscher","jungfraujoch","wengernalp"], note: "Combine according to railway timetable, weather and time at Jungfraujoch." },
-  { name: "Interlaken", ids: ["harder-kulm"], note: "Harder Kulm only; include the funicular up and down from Interlaken." },
+  { name: "Interlaken", ids: ["interlaken-city","harder-kulm"], note: "Choose the town visit on its own, or add Harder Kulm separately for the funicular viewpoint." },
   { name: "Lake Brienz", ids: ["lake-brienz-cruise","iseltwald","giessbach","brienz"], note: "Boat cruise plus selected lakeside stops. Iseltwald and Brienz require a verified onward/return bus or train connection when leaving the lake route." },
   { name: "Lake Thun", ids: ["lake-thun-cruise","spiez","thun","st-beatus","niederhorn"], note: "Spiez and Thun return by land transport, not boat. Niederhorn requires cable car up and down, then a bus connection to Interlaken." },
   { name: "Schynige Platte", ids: ["schynige-platte"], note: "Usually best treated as a dedicated mountain excursion; include the mountain railway return journey." }
