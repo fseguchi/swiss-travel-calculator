@@ -157,3 +157,16 @@ h1 span { color: var(--green); }
 .pass-card strong { font:800 22px Manrope,sans-serif; letter-spacing:-.6px; }
 .pass-card small { color:var(--muted); font-size:10px; line-height:1.5; }
 @media(max-width:600px) { .pass-grid { grid-template-columns:1fr; } .pass-comparison-heading { align-items:flex-start; flex-direction:column; } }
+
+
+.regional-passes { margin-top:28px; padding-top:24px; border-top:1px solid var(--line); }
+.regional-pass-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:16px; }
+.regional-pass-card { display:flex; flex-direction:column; align-items:flex-start; gap:8px; padding:17px; border:1px solid var(--line); border-radius:11px; background:#fff; }
+.regional-pass-card.featured { border-color:#9bb9a5; background:#f5f9f5; }
+.regional-pass-card.activity { background:#fafaf8; }
+.regional-pass-card h4 { margin:0; font:700 15px Manrope,sans-serif; }
+.regional-pass-card strong { font:800 21px Manrope,sans-serif; letter-spacing:-.5px; }
+.regional-pass-card small { color:var(--muted); font-size:10px; line-height:1.5; }
+.regional-pass-card p { color:#64736a; font-size:11px; line-height:1.65; margin:0; }
+.regional-pass-card a { color:var(--green); font-size:11px; font-weight:800; margin-top:auto; }
+@media(max-width:600px) { .regional-pass-grid { grid-template-columns:1fr; } }
