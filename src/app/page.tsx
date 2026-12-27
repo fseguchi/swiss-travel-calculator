@@ -43,6 +43,9 @@ export default function Home() {
   const [adults, setAdults] = useState("1");
   const [travelClass, setTravelClass] = useState("2nd class");
   const [tripDays, setTripDays] = useState("");
+  const [arrivalPoint, setArrivalPoint] = useState("");
+  const [accommodation, setAccommodation] = useState("");
+  const [departurePoint, setDeparturePoint] = useState("");
   const [results, setResults] = useState<ItineraryResult[] | null>(null);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
@@ -85,7 +88,10 @@ export default function Home() {
           date: travelDate,
           segments: stops.map(({ from, to }) => ({ from, to })),
           travelClass,
-          tripDays: tripDays ? Number(tripDays) : null
+          tripDays: tripDays ? Number(tripDays) : null,
+          arrivalPoint: arrivalPoint.trim(),
+          accommodation: accommodation.trim(),
+          departurePoint: departurePoint.trim()
         })
       });
       const data = await response.json();
@@ -217,6 +223,28 @@ export default function Home() {
             <button className="primary-btn" type="button" onClick={compareRoutes} disabled={loading}>
               {loading ? <><LoaderCircle className="spin" size={15} /> Searching Swiss connections…</> : <>Find my connections <ArrowRight size={15} /></>}
             </button>
+          </div>
+
+          <div className="stay-details">
+            <div className="stay-details-heading">
+              <div><span className="eyebrow">Your stay &amp; transfer</span><h3>Where are you staying?</h3></div>
+              <span className="optional-label">Needed for a complete pass comparison</span>
+            </div>
+            <p>Include the journey from your arrival point to your accommodation and the return journey to your departure point. This can change which Swiss pass offers the best value.</p>
+            <div className="stay-details-grid">
+              <div className="field">
+                <label htmlFor="arrival-point">Arrival point <span className="optional-label">(airport or station)</span></label>
+                <input id="arrival-point" value={arrivalPoint} onChange={(event) => { setArrivalPoint(event.target.value); setResults(null); }} placeholder="e.g. Zürich Airport" />
+              </div>
+              <div className="field">
+                <label htmlFor="accommodation">Accommodation location</label>
+                <input id="accommodation" value={accommodation} onChange={(event) => { setAccommodation(event.target.value); setResults(null); }} placeholder="e.g. Grindelwald, Interlaken Ost" />
+              </div>
+              <div className="field">
+                <label htmlFor="departure-point">Departure point <span className="optional-label">(airport or station)</span></label>
+                <input id="departure-point" value={departurePoint} onChange={(event) => { setDeparturePoint(event.target.value); setResults(null); }} placeholder="e.g. Zürich Airport" />
+              </div>
+            </div>
           </div>
 
           <div className="trip-options">
