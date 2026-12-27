@@ -43,7 +43,10 @@ const jungfrauAttractions: Attraction[] = [
   { id: "thun", name: "Thun", area: "Old town, castle and lakeside", zone: "Lake Thun", routeNote: "Allow boat travel for the outbound leg when selected with the cruise; plan the return by train or bus, not by boat." },
   { id: "niederhorn", name: "Niederhorn", area: "Mountain panorama and trails", zone: "Lake Thun", routeNote: "Include the cable car up and down, then the bus connection back to Interlaken." },
   { id: "schynige-platte", name: "Schynige Platte", area: "Historic railway and alpine garden", zone: "Schynige Platte", routeNote: "Plan the mountain railway up and down; check seasonal operation." },
-  { id: "st-beatus", name: "St. Beatus Caves", area: "Caves and waterfalls", zone: "Lake Thun", routeNote: "Connect by bus or boat according to the selected route and operating timetable." }
+  { id: "st-beatus", name: "St. Beatus Caves", area: "Caves and waterfalls", zone: "Lake Thun", routeNote: "Connect by bus or boat according to the selected route and operating timetable." },
+  { id: "bern-city", name: "Bern city", area: "UNESCO-listed Old Town, arcades, medieval streets and the Aare River; river tubing is a popular summer activity", zone: "Bern", routeNote: "River tubing is seasonal and weather-dependent; check local operators, water conditions and safety guidance. City sightseeing can be planned independently." },
+  { id: "oeschinensee", name: "Oeschinensee", area: "Alpine lake above Kandersteg", zone: "Kandersteg & Alpine Lakes", routeNote: "Plan the connection to Kandersteg and the seasonal cable car or hiking access; verify operating dates and walking times." },
+  { id: "blausee", name: "Blausee", area: "Forest lake and nature park", zone: "Kandersteg & Alpine Lakes", routeNote: "Plan the bus or other land connection from Kandersteg; check seasonal services and park opening conditions." }
 ];
 const suggestedDayGroups = [
   { name: "Lauterbrunnen Valley & Schilthorn", ids: ["lauterbrunnen","trummelbach","murren","gimmelwald","birg","schilthorn"], note: "A geographic cluster; the optimizer must check travel times, lift connections and opening schedules before assigning a full day." },
@@ -52,7 +55,9 @@ const suggestedDayGroups = [
   { name: "Interlaken", ids: ["interlaken-city","harder-kulm"], note: "Choose the town visit on its own, or add Harder Kulm separately for the funicular viewpoint." },
   { name: "Lake Brienz", ids: ["lake-brienz-cruise","iseltwald","giessbach","brienz"], note: "Boat cruise plus selected lakeside stops. Iseltwald and Brienz require a verified onward/return bus or train connection when leaving the lake route." },
   { name: "Lake Thun", ids: ["lake-thun-cruise","spiez","thun","st-beatus","niederhorn"], note: "Spiez and Thun return by land transport, not boat. Niederhorn requires cable car up and down, then a bus connection to Interlaken." },
-  { name: "Schynige Platte", ids: ["schynige-platte"], note: "Usually best treated as a dedicated mountain excursion; include the mountain railway return journey." }
+  { name: "Schynige Platte", ids: ["schynige-platte"], note: "Usually best treated as a dedicated mountain excursion; include the mountain railway return journey." },
+  { name: "Bern", ids: ["bern-city"], note: "Explore Bern’s historic Old Town and, in suitable summer conditions, consider the popular Aare river tubing experience. Tubing is a separate seasonal activity, not a public-transport connection." },
+  { name: "Kandersteg & Alpine Lakes", ids: ["oeschinensee","blausee"], note: "Oeschinensee and Blausee are both accessed via the Kandersteg area, so they can be considered together; the optimizer must still check transfer times, cable-car operation, bus schedules and opening dates." }
 ];
 
 const initialStops: Stop[] = [
