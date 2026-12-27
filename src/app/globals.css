@@ -170,3 +170,11 @@ h1 span { color: var(--green); }
 .regional-pass-card p { color:#64736a; font-size:11px; line-height:1.65; margin:0; }
 .regional-pass-card a { color:var(--green); font-size:11px; font-weight:800; margin-top:auto; }
 @media(max-width:600px) { .regional-pass-grid { grid-template-columns:1fr; } }
+
+
+.stay-details { margin:22px 0 18px; padding:18px; border:1px solid var(--line); border-radius:12px; background:#fbfcfa; }
+.stay-details-heading { display:flex; justify-content:space-between; align-items:center; gap:14px; }
+.stay-details-heading h3 { margin:7px 0 0; font:800 18px Manrope,sans-serif; letter-spacing:-.4px; }
+.stay-details > p { margin:9px 0 15px; color:var(--muted); font-size:12px; line-height:1.6; max-width:780px; }
+.stay-details-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+@media(max-width:700px) { .stay-details-grid { grid-template-columns:1fr; } .stay-details-heading { align-items:flex-start; flex-direction:column; } }
