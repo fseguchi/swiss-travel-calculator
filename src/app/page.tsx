@@ -42,6 +42,7 @@ export default function Home() {
   const [travelDate, setTravelDate] = useState("");
   const [adults, setAdults] = useState("1");
   const [travelClass, setTravelClass] = useState("2nd class");
+  const [tripDays, setTripDays] = useState("");
   const [results, setResults] = useState<ItineraryResult[] | null>(null);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
@@ -83,7 +84,8 @@ export default function Home() {
         body: JSON.stringify({
           date: travelDate,
           segments: stops.map(({ from, to }) => ({ from, to })),
-          travelClass
+          travelClass,
+          tripDays: tripDays ? Number(tripDays) : null
         })
       });
       const data = await response.json();
@@ -195,6 +197,15 @@ export default function Home() {
                 <option>2nd class</option><option>1st class</option>
               </select>
             </div>
+            <div className="field">
+              <label htmlFor="trip-days">Trip duration <span className="optional-label">(optional)</span></label>
+              <select id="trip-days" value={tripDays} onChange={(event) => { setTripDays(event.target.value); setResults(null); }}>
+                <option value="">Select days</option>
+                {Array.from({ length: 30 }, (_, index) => index + 1).map((days) => (
+                  <option key={days} value={days}>{days} {days === 1 ? "day" : "days"}</option>
+                ))}
+              </select>
+            </div>
           </div>
 
           {error && <p role="alert" className="api-error">{error}</p>}
@@ -202,7 +213,7 @@ export default function Home() {
             <div className="results-panel" aria-live="polite">
               <div className="results-title">
                 <div><span className="eyebrow">Live timetable response</span><h3>Your Swiss connections</h3></div>
-                <span className="live-tag">OJP 2.0</span>
+                <span className="live-tag">{tripDays ? `${tripDays} day trip` : "OJP 2.0"}</span>
               </div>
               {results.map((itinerary, index) => (
                 <div className="itinerary-result" key={`${itinerary.from}-${itinerary.to}-${index}`}>
