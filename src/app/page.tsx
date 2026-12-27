@@ -266,37 +266,16 @@ export default function Home() {
             <div className="field"><label htmlFor="adults">03 · Travellers</label><select id="adults" value={adults} onChange={(event) => setAdults(event.target.value)}><option value="1">1 adult</option><option value="2">2 adults</option><option value="3">3 adults</option><option value="4">4 adults</option><option value="5">5 adults</option><option value="6">6 adults</option></select></div>
             <div className="field"><label htmlFor="trip-days">04 · Number of days</label><select id="trip-days" value={tripDays} onChange={(event) => { setTripDays(event.target.value); setResults(null); }}><option value="">Select days</option>{Array.from({ length: 30 }, (_, index) => index + 1).map((days) => <option key={days} value={days}>{days} {days === 1 ? "day" : "days"}</option>)}</select></div>
             <div className="field"><label htmlFor="travel-class">05 · Travel class</label><select id="travel-class" value={travelClass} onChange={(event) => setTravelClass(event.target.value)}><option>2nd class</option><option>1st class</option></select></div>
-            <div className="field"><label htmlFor="date">Travel date</label><input id="date" type="date" min={today} value={travelDate} onChange={(event) => { setTravelDate(event.target.value); setResults(null); setError(""); }} /></div>
+            <div className="field"><label htmlFor="date">Arrival date</label><input id="date" type="date" min={today} value={travelDate} onChange={(event) => { setTravelDate(event.target.value); setResults(null); setError(""); }} /></div>
           </div>
-          <div className="planner-actions"><button className="primary-btn" type="button" onClick={compareRoutes} disabled={loading}>{loading ? <><LoaderCircle className="spin" size={15} /> Preparing your trip…</> : <>Compare my Jungfrau trip <ArrowRight size={15} /></>}</button></div>
-          <div className="trip-options">
-            <div className="field">
-              <label htmlFor="date">Travel date</label>
-              <input id="date" type="date" min={today} value={travelDate} onChange={(event) => { setTravelDate(event.target.value); setResults(null); setError(""); }} />
-            </div>
-            <div className="field">
-              <label htmlFor="adults">Adults</label>
-              <select id="adults" value={adults} onChange={(event) => setAdults(event.target.value)}>
-                <option value="1">1 adult</option><option value="2">2 adults</option><option value="3">3 adults</option><option value="4">4 adults</option><option value="5">5 adults</option><option value="6">6 adults</option>
-              </select>
-            </div>
-            <div className="field">
-              <label htmlFor="travel-class">Travel class</label>
-              <select id="travel-class" value={travelClass} onChange={(event) => setTravelClass(event.target.value)}>
-                <option>2nd class</option><option>1st class</option>
-              </select>
-            </div>
-            <div className="field">
-              <label htmlFor="trip-days">Trip duration <span className="optional-label">(optional)</span></label>
-              <select id="trip-days" value={tripDays} onChange={(event) => { setTripDays(event.target.value); setResults(null); }}>
-                <option value="">Select days</option>
-                {Array.from({ length: 30 }, (_, index) => index + 1).map((days) => (
-                  <option key={days} value={days}>{days} {days === 1 ? "day" : "days"}</option>
-                ))}
-              </select>
-            </div>
-          </div>
-
+          <div className="planner-actions"><button className="primary-btn" type="button" onClick={() => {
+            setError("");
+            if (!travelDate || !arrivalPoint.trim() || !accommodation.trim() || !departurePoint.trim() || !selectedAttractions.length || !tripDays) {
+              setError("Complete your arrival point, accommodation, departure point, at least one attraction, travel date and number of days.");
+              return;
+            }
+            setError("Your trip preferences are captured. The attraction-by-attraction route optimizer and full pass comparison are the next calculation module; the current timetable search does not yet calculate this complete itinerary.");
+          }}>Find my best pass <ArrowRight size={15} /></button></div>
           {error && <p role="alert" className="api-error">{error}</p>}
           {results && (
             <div className="results-panel" aria-live="polite">
