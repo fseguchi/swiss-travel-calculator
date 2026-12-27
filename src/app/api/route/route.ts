@@ -136,7 +136,7 @@ async function resolveStop(name: string, token: string, timestamp: string, suffi
 
 function buildTripRequest(origin: PlaceMatch, destination: PlaceMatch, departure: string, timestamp: string, messageId: string) {
   return `<?xml version="1.0" encoding="UTF-8"?>
-<OJP xmlns="${OJP_NS}" xmlns:siri="${SIRI_NS}" version="2.0">
+<OJP xmlns="${OJP_NS}" xmlns:siri="${SIRI_NS}" xmlns:ojp="${OJP_NS}" version="2.0">
   <OJPRequest>
     <siri:ServiceRequest>
       <siri:RequestTimestamp>${timestamp}</siri:RequestTimestamp>
