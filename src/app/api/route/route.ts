@@ -228,7 +228,7 @@ function buildFareRequest(tripXml: string, timestamp: string, travelClass: strin
   // The trip is detached from its original response, so declare both namespaces
   // directly on Trip instead of rewriting SIRI elements into the OJP namespace.
   const namespacedTrip = tripXml.replace(
-    /^<Trip\\b/,
+    /^<Trip\b/,
     `<Trip xmlns="${OJP_NS}" xmlns:siri="${SIRI_NS}"`
   );
   const traveller = halfFare
