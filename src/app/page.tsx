@@ -125,6 +125,19 @@ export default function Home() {
     coveredDays: passIndex >= 0 ? passDurations[passIndex] : null
   } : null;
 
+  const jungfrauPassPrices: Record<number, { full: number; reduced: number }> = {
+    3: { full: 220, reduced: 170 },
+    4: { full: 255, reduced: 195 },
+    5: { full: 280, reduced: 210 },
+    6: { full: 305, reduced: 225 },
+    7: { full: 330, reduced: 240 },
+    8: { full: 355, reduced: 255 }
+  };
+  const jungfrauPassPrice = jungfrauPassPrices[selectedDays];
+  const travelMonth = travelDate ? Number(travelDate.slice(5, 7)) : 0;
+  const summerJungfrauPass = travelDate >= "2027-05-01" && travelDate <= "2027-11-28";
+  const winterJungfrauPass = travelDate >= "2026-12-01" && travelDate <= "2027-04-30";
+
   const today = new Date().toISOString().slice(0, 10);
 
   return (
@@ -294,6 +307,79 @@ export default function Home() {
                       <small>{passComparison.coveredDays ? `${passComparison.coveredDays} selectable days within one month` : "Available for 3, 4, 6, 8 or 15 days"}</small>
                     </article>
                   </div>
+                  <section className="regional-passes">
+                    <div className="pass-comparison-heading">
+                      <div><span className="eyebrow">Jungfrau Region focus</span><h3>Regional passes &amp; mountain tickets</h3></div>
+                      <span className="live-tag">Local + wider-region options</span>
+                    </div>
+                    <div className="regional-pass-grid">
+                      <article className="regional-pass-card featured">
+                        <span className="pass-type">Best fit for Jungfrau sightseeing</span>
+                        <h4>Jungfrau Travel Pass</h4>
+                        <strong>{jungfrauPassPrice ? `CHF ${(jungfrauPassPrice.full * adultCount).toFixed(2)}` : "3–8 days"}</strong>
+                        <small>{jungfrauPassPrice ? `Adult full fare · ${selectedDays} consecutive days · reduced eligible total CHF ${(jungfrauPassPrice.reduced * adultCount).toFixed(2)}` : "Unlimited regional transport for 3–8 consecutive days"}</small>
+                        <p>Trains, boats, buses and selected mountain railways in the Jungfrau Region. Jungfraujoch requires a separate connecting ticket at a special fare.</p>
+                        <a href="https://www.jungfrau.ch/en-gb/jungfrau-travel-pass/" target="_blank" rel="noreferrer">Official prices &amp; validity ↗</a>
+                      </article>
+                      <article className="regional-pass-card">
+                        <span className="pass-type">Wider regional coverage</span>
+                        <h4>Berner Oberland Pass</h4>
+                        <strong>3, 4, 6, 8 or 10 days</strong>
+                        <small>Regional unlimited travel; fare depends on class and eligibility.</small>
+                        <p>Covers a much wider area around the Bernese Oberland, including Interlaken and Jungfrau access routes. Jungfraujoch and some mountain sections require discounted connecting tickets.</p>
+                        <a href="https://www.berneseoberlandpass.ch/en/prices-tickets" target="_blank" rel="noreferrer">Official prices &amp; validity ↗</a>
+                      </article>
+                      <article className="regional-pass-card">
+                        <span className="pass-type">Nationwide pass</span>
+                        <h4>Swiss Travel Pass / Flex</h4>
+                        <strong>3, 4, 6, 8 or 15 days</strong>
+                        <small>Consecutive days (Travel Pass) or selected days in one month (Flex).</small>
+                        <p>Valid on covered public transport to the region, with discounts on many mountain excursions. It is not unlimited free travel on every Jungfrau mountain railway.</p>
+                        <a href="https://www.switzerlandtravelcentre.com/en-ch/train-tickets/rail-passes/swiss-travel-pass" target="_blank" rel="noreferrer">Official product details ↗</a>
+                      </article>
+                      <article className="regional-pass-card">
+                        <span className="pass-type">Discount card</span>
+                        <h4>Swiss Half Fare Card</h4>
+                        <strong>CHF 150 / month</strong>
+                        <small>Discount on eligible rail, bus, boat and mountain transport.</small>
+                        <p>Does not provide unlimited rides. It can qualify you for reduced Jungfrau Travel Pass pricing and discounted individual tickets.</p>
+                        <a href="https://www.switzerlandtravelcentre.com/en-ch/train-tickets/rail-passes/swiss-half-fare-card" target="_blank" rel="noreferrer">Official product details ↗</a>
+                      </article>
+                      <article className="regional-pass-card">
+                        <span className="pass-type">{summerJungfrauPass ? "Available for selected dates" : "Seasonal · summer"}</span>
+                        <h4>Unlimited Jungfrau Summer Pass</h4>
+                        <strong>CHF 549 / season</strong>
+                        <small>01 May – 28 November 2027 · reduced CHF 449.</small>
+                        <p>Unlimited journeys in its validity area, including Jungfraujoch. A seasonal product rather than a short-stay pass.</p>
+                        <a href="https://www.jungfrau.ch/en-gb/unlimited-jungfrau-summer-pass/" target="_blank" rel="noreferrer">Official season &amp; details ↗</a>
+                      </article>
+                      <article className="regional-pass-card">
+                        <span className="pass-type">{winterJungfrauPass ? "Available for selected dates" : "Seasonal · winter"}</span>
+                        <h4>Unlimited Jungfrau Winter Pass</h4>
+                        <strong>CHF 449 / season</strong>
+                        <small>01 December 2026 – 30 April 2027 · reduced CHF 399.</small>
+                        <p>Unlimited regional journeys for winter hiking and sledging, including Jungfraujoch. Not a ski pass.</p>
+                        <a href="https://www.jungfrau.ch/en-gb/jungfrau-ski-region/unlimited-jungfrau-winter-pass/" target="_blank" rel="noreferrer">Official season &amp; details ↗</a>
+                      </article>
+                      <article className="regional-pass-card activity">
+                        <span className="pass-type">Activity-specific · winter</span>
+                        <h4>Jungfrau Ski Region ski pass</h4>
+                        <strong>1–15 days</strong>
+                        <small>For skiing and snowboarding in the Jungfrau ski areas.</small>
+                        <p>Separate from sightseeing passes. Jungfraujoch “Top Ticket” may be an extra-cost add-on.</p>
+                        <a href="https://www.jungfrau.ch/en-gb/tickets/" target="_blank" rel="noreferrer">Official tickets &amp; details ↗</a>
+                      </article>
+                      <article className="regional-pass-card activity">
+                        <span className="pass-type">Activity-specific · winter</span>
+                        <h4>Winter Hiking &amp; Sledging Pass</h4>
+                        <strong>1–7 days</strong>
+                        <small>For designated winter hiking routes and sledging runs.</small>
+                        <p>Not a general public-transport pass and not a ski pass. Check which lifts and routes are operating.</p>
+                        <a href="https://www.jungfrau.ch/en-gb/tickets/compare-passes/" target="_blank" rel="noreferrer">Official pass comparison ↗</a>
+                      </article>
+                    </div>
+                    <p className="disclaimer">Jungfrau Travel Pass prices shown are official adult prices for 13 Dec 2026–11 Nov 2027; reduced prices require an eligible card (for example Swiss Half Fare Card or Swiss Travel Pass). Seasonal pass prices and validity are date-specific. Berner Oberland Pass prices may change by calendar year. Confirm exact route coverage, operating dates and connecting-ticket supplements with the operator before purchase.</p>
+                  </section>
                   <p className="disclaimer">Indicative adult pass prices in CHF; pass prices are multiplied by the number of adults. Individual-ticket totals include only the route segments searched, not additional journeys during the stay. The Half Fare Card estimate assumes CHF 150 per adult and does not include any other trips. Pass validity and coverage vary by service; confirm before purchase.</p>
                 </section>
               )}
